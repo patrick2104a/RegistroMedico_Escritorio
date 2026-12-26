@@ -1,0 +1,433 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
+package Presentacion;
+
+import Entidad.Historia;
+import Entidad.Paciente;
+import Metodos.ListarHistoria;
+import Metodos.ListarPacientes;
+import java.awt.BorderLayout;
+import java.sql.Date;
+import java.sql.ResultSet;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Iterator;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ *
+ * @author hp
+ */
+public class Pacientes extends javax.swing.JPanel {
+
+    /**
+     * Creates new form Pacientes
+     */
+    DefaultTableModel model = new DefaultTableModel() {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+
+    };
+
+    public String id;
+    public String documento;
+    public String nombre;
+    String apellido;
+    protected ResultSet rs;
+    public String criterio, descripcion, busqueda;
+
+    public Pacientes() {
+        initComponents();
+        Columnas();
+        Listar();
+    }
+
+    public void Columnas() {
+
+        model.addColumn("Id");
+        model.addColumn("Documento");
+        model.addColumn("Nombre");
+        model.addColumn("A.Paterno");
+        model.addColumn("A.Materno");
+        model.addColumn("Fecha Nac");
+        model.addColumn("Telefono");
+        tblPacientes.setModel(model);
+
+    }
+
+    public void Listar() {
+
+        try {
+
+            Object filas[] = new Object[7];
+            ListarPacientes lista = new ListarPacientes();
+            ArrayList<Paciente> pac = lista.listaPacientes();
+            Iterator ite = pac.iterator();
+
+            while (ite.hasNext()) {
+
+                Paciente paciente = new Paciente();
+                paciente = (Paciente) ite.next();
+
+                filas[0] = paciente.getId();
+                filas[1] = paciente.getIdentificacion();
+                filas[2] = paciente.getNombre();
+                filas[3] = paciente.getApPaterno();
+                filas[4] = paciente.getApMaterno();
+                filas[5] = paciente.getFcehaNacimiento();
+                filas[6] = paciente.getTelefono();
+
+                model.addRow(filas);
+
+            }
+            tblPacientes.setModel(model);
+            txtBusquedaPaciente.setEnabled(false);
+
+        } catch (Exception e) {
+            System.out.println("error en listar 2:" + e.getMessage());
+        }
+
+    }
+
+    public void CrearHistoria() {
+
+        try {
+
+            LocalDate fechaActual = LocalDate.now();
+            ListarHistoria lista = new ListarHistoria();
+            Historia historia = new Historia();
+            historia.setIdpaciente(Integer.parseInt(id));
+            historia.setFecha(Date.valueOf(fechaActual));
+            lista.Agregar(historia);
+
+        } catch (Exception e) {
+            System.out.println("error al crear Historia 2:" + e.getMessage());
+        }
+
+    }
+
+    public void buscarParametros() {
+
+        busqueda = txtBusquedaPaciente.getText();
+        if (rbtDni.isSelected()) {
+
+            criterio = "id";
+
+        } else if (rbtNombre.isSelected()) {
+
+            criterio = "descripcion";
+        } else {
+            JOptionPane.showMessageDialog(null, "no selecionaste nada");
+        }
+
+        ListarPacientes paciente = new ListarPacientes();
+
+        try {
+
+            rs = paciente.MostrarPacientesPorParametros(criterio, busqueda);
+            boolean encuentra = false;
+            Object fila[] = new Object[7];
+            int f;
+            f = model.getRowCount();
+
+            if (f > 0) {
+                for (int i = 0; i < f; i++) {
+                    model.removeRow(0);
+                }
+            }
+
+            while (rs.next()) {
+                fila[0] = rs.getInt("id_Paciente");
+                fila[1] = rs.getString("Documento");
+                fila[2] = rs.getString("nombre");
+                fila[3] = rs.getString("apellido_paterno");
+                fila[4] = rs.getString("apellido_materno");
+                fila[5] = rs.getDate("fechaNacimiento");
+                fila[6] = rs.getString("telefono");
+                model.addRow(fila);
+                encuentra = true;
+
+            }
+
+            if (encuentra == false) {
+                JOptionPane.showMessageDialog(null, "no se encuentra");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("error al bucar 2:" + e.getMessage());
+        }
+        tblPacientes.setModel(model);
+        System.out.println("criterio:" + criterio);
+
+        try {
+
+            while (rs.next()) {
+                System.out.println("" + rs.getString("CIE10"));
+
+            }
+
+        } catch (Exception e) {
+        }
+
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        buttonGroup1 = new javax.swing.ButtonGroup();
+        panel = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblPacientes = new javax.swing.JTable();
+        txtMensaje = new javax.swing.JLabel();
+        jButton2 = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
+        rbtDni = new javax.swing.JRadioButton();
+        rbtNombre = new javax.swing.JRadioButton();
+        txtBusquedaPaciente = new javax.swing.JTextField();
+
+        panel.setBackground(new java.awt.Color(255, 255, 255));
+
+        tblPacientes.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tblPacientes.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                tblPacientesMousePressed(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblPacientes);
+
+        jButton2.setBackground(new java.awt.Color(11, 54, 63));
+        jButton2.setFont(new java.awt.Font("Roboto Black", 0, 14)); // NOI18N
+        jButton2.setForeground(new java.awt.Color(204, 204, 204));
+        jButton2.setText("SALIR");
+        jButton2.setBorder(null);
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+
+        jPanel1.setBackground(new java.awt.Color(11, 54, 63));
+
+        jLabel1.setFont(new java.awt.Font("Roboto Black", 0, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(204, 204, 204));
+        jLabel1.setText("Pacientes");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(42, 42, 42)
+                .addComponent(jLabel1)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addComponent(jLabel1)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        jButton1.setBackground(new java.awt.Color(11, 54, 63));
+        jButton1.setFont(new java.awt.Font("Roboto Black", 0, 14)); // NOI18N
+        jButton1.setForeground(new java.awt.Color(204, 204, 204));
+        jButton1.setText("CREAR HISTORIA");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
+        buttonGroup1.add(rbtDni);
+        rbtDni.setText("Dni");
+        rbtDni.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                rbtDniActionPerformed(evt);
+            }
+        });
+
+        buttonGroup1.add(rbtNombre);
+        rbtNombre.setText("Nombre");
+        rbtNombre.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                rbtNombreActionPerformed(evt);
+            }
+        });
+
+        txtBusquedaPaciente.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtBusquedaPacienteKeyReleased(evt);
+            }
+        });
+
+        javax.swing.GroupLayout panelLayout = new javax.swing.GroupLayout(panel);
+        panel.setLayout(panelLayout);
+        panelLayout.setHorizontalGroup(
+            panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelLayout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtMensaje, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(60, 60, 60))
+            .addGroup(panelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelLayout.createSequentialGroup()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 633, Short.MAX_VALUE)
+                        .addGap(18, 18, 18)
+                        .addGroup(panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 61, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jButton1))
+                        .addGap(52, 52, 52))
+                    .addGroup(panelLayout.createSequentialGroup()
+                        .addGroup(panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(panelLayout.createSequentialGroup()
+                                .addComponent(rbtDni)
+                                .addGap(43, 43, 43)
+                                .addComponent(rbtNombre))
+                            .addComponent(txtBusquedaPaciente, javax.swing.GroupLayout.PREFERRED_SIZE, 239, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+        );
+        panelLayout.setVerticalGroup(
+            panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelLayout.createSequentialGroup()
+                .addGap(22, 22, 22)
+                .addGroup(panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtMensaje, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(rbtDni)
+                    .addComponent(rbtNombre))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtBusquedaPaciente, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(panelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelLayout.createSequentialGroup()
+                        .addGap(0, 168, Short.MAX_VALUE)
+                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                .addGap(25, 25, 25))
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(panel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(panel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        // TODO add your handling code here:
+        panelPaciente pa = new panelPaciente();
+        panel.removeAll();
+        panel.setLayout(new BorderLayout());
+        panel.add(pa, BorderLayout.CENTER);
+        panel.revalidate();
+        panel.repaint();
+
+
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        
+        
+        int filas=tblPacientes.getSelectedRow();
+        
+        if(filas<0){
+            
+            
+            JOptionPane.showMessageDialog(null, "Seleccione un registro");
+        }else{
+            
+             CrearHistoria();
+        }
+
+       
+
+
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void tblPacientesMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPacientesMousePressed
+        // TODO add your handling code here:
+
+        int filas = tblPacientes.getSelectedRow();
+
+        if (filas < 0) {
+
+            JOptionPane.showMessageDialog(null, "No seleccione");
+        } else {
+
+            id = tblPacientes.getValueAt(filas, 0).toString();
+            documento = tblPacientes.getValueAt(filas, 1).toString();
+            nombre = tblPacientes.getValueAt(filas, 2).toString();
+            apellido = tblPacientes.getValueAt(filas, 3).toString();
+
+        }
+
+    }//GEN-LAST:event_tblPacientesMousePressed
+
+    private void txtBusquedaPacienteKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBusquedaPacienteKeyReleased
+        // TODO add your handling code here:
+        buscarParametros();
+    }//GEN-LAST:event_txtBusquedaPacienteKeyReleased
+
+    private void rbtDniActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbtDniActionPerformed
+        // TODO add your handling code here:
+        txtBusquedaPaciente.setEnabled(true);
+    }//GEN-LAST:event_rbtDniActionPerformed
+
+    private void rbtNombreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbtNombreActionPerformed
+        // TODO add your handling code here:
+        txtBusquedaPaciente.setEnabled(true);
+    }//GEN-LAST:event_rbtNombreActionPerformed
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JPanel panel;
+    private javax.swing.JRadioButton rbtDni;
+    private javax.swing.JRadioButton rbtNombre;
+    private javax.swing.JTable tblPacientes;
+    private javax.swing.JTextField txtBusquedaPaciente;
+    private javax.swing.JLabel txtMensaje;
+    // End of variables declaration//GEN-END:variables
+}

@@ -1,0 +1,18 @@
+# Compilacion
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nb-configuration.xml
+
+# Reportes generados (contienen datos de pacientes)
+Reporte_*.pdf
+
+# Sistema
+.DS_Store
+Thumbs.db
