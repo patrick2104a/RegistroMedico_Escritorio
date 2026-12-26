@@ -7,9 +7,7 @@ package Presentacion;
 import Entidad.Historia;
 import Metodos.ListarHistoria;
 import java.awt.BorderLayout;
-import java.sql.ResultSet;
 import java.util.ArrayList;
-import java.util.Iterator;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -32,7 +30,6 @@ public class Historias extends javax.swing.JPanel {
 
     String id;
     String paciente, dni, idHistoria, busqueda, criterio;
-    protected ResultSet rs;
     public static int idhistoria;
 
     public Historias() {
@@ -54,89 +51,41 @@ public class Historias extends javax.swing.JPanel {
 
     public void listar() {
 
-        try {
-
-            Object filas[] = new Object[4];
-            ListarHistoria lista = new ListarHistoria();
-            ArrayList<Historia> histo = lista.listarHistorias();
-            Iterator ite = histo.iterator();
-
-            while (ite.hasNext()) {
-
-                Historia historia = new Historia();
-                historia = (Historia) ite.next();
-
-                filas[0] = historia.getId();
-                filas[1] = historia.getDocumento();
-                filas[2] = historia.getPaciente();
-                filas[3] = historia.getFecha();
-                model.addRow(filas);
-
-            }
-            tbldatos.setModel(model);
-            txtHistoria.setEnabled(false);
-
-        } catch (Exception e) {
-            System.out.println("erro en listar historia 2:" + e.getMessage());
+        for (Historia dato : new ListarHistoria().listarHistorias()) {
+            model.addRow(new Object[]{dato.getId(), dato.getDocumento(), dato.getPaciente(), dato.getFecha()});
         }
-
+        tbldatos.setModel(model);
+        txtHistoria.setEnabled(false);
     }
 
     public void buscarParametros() {
 
         busqueda = txtHistoria.getText();
         if (btnNumHistoria.isSelected()) {
-
             criterio = "id";
-
         } else if (btnNombre.isSelected()) {
-
             criterio = "nombre";
         } else if (btnDni.isSelected()) {
-
             criterio = "dni";
-
         } else {
-            JOptionPane.showMessageDialog(null, "no selecionaste nada");
+            JOptionPane.showMessageDialog(null, "Seleccione un criterio de búsqueda");
+            return;
         }
 
-        ListarHistoria paciente = new ListarHistoria();
+        ArrayList<Historia> encontrados = new ListarHistoria().buscarHistorias(criterio, busqueda);
+        if (encontrados == null) {
+            return; // el error ya se mostro
+        }
 
-        try {
-
-            rs = paciente.mostrarCategoriasPorParametro(criterio, busqueda);
-            boolean encuentra = false;
-            String fila[] = new String[4];
-            int f;
-            f = model.getRowCount();
-
-            if (f > 0) {
-                for (int i = 0; i < f; i++) {
-                    model.removeRow(0);
-                }
-            }
-
-            while (rs.next()) {
-                fila[0] = rs.getString("id_historia");
-                fila[1] = rs.getString("Documento");
-                fila[2] = rs.getString("Paciente");
-                fila[3] = rs.getString("FechaHistoria");
-                model.addRow(fila);
-                encuentra = true;
-
-            }
-
-            if (encuentra == false) {
-                JOptionPane.showMessageDialog(null, "no se encuentra");
-            }
-
-        } catch (Exception e) {
-
-            System.out.println("error al bucar 2:" + e.getMessage());
+        model.setRowCount(0);
+        for (Historia dato : encontrados) {
+            model.addRow(new Object[]{dato.getId(), dato.getDocumento(), dato.getPaciente(), dato.getFecha()});
         }
         tbldatos.setModel(model);
-        System.out.println("criterio:" + criterio);
 
+        if (encontrados.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "No se encontraron resultados");
+        }
     }
 
     /**

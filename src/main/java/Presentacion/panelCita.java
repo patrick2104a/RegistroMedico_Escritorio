@@ -20,7 +20,7 @@ import javax.swing.table.DefaultTableModel;
 import Entidad.Diagnosticos;
 import Entidad.Historia;
 import Metodos.ListarConsultas;
-import Metodos.ListarDiagnosticosConsultas;
+import Metodos.Mensajes;
 import Metodos.ListarHistoria;
 import java.awt.Dimension;
 import java.sql.Date;
@@ -85,7 +85,7 @@ public class panelCita extends javax.swing.JPanel {
         } else if (txtConsulta.getText().equals("")) {
             return "Ingrese Motivo Consulta";
         } else if (textAnamnesis.getText().equals("")) {
-            return "Ingrse Anamnesis";
+            return "Ingrese Anamnesis";
         } else if (textFisico.getText().equals("")) {
             return "Ingrese Examen Fisico";
 
@@ -181,6 +181,9 @@ public class panelCita extends javax.swing.JPanel {
 
             listarDiagnosticos lista = new listarDiagnosticos();
             ArrayList<Diagnosticos> diag = lista.ObtenerDiagnostico(codigo);
+            if (diag == null) {
+                return; // el error ya se mostro
+            }
             Iterator ite = diag.iterator();
 
             if (ite.hasNext()) {
@@ -191,7 +194,7 @@ public class panelCita extends javax.swing.JPanel {
 
             } else {
 
-                JOptionPane.showMessageDialog(null, "Diagnosticos no existe");
+                JOptionPane.showMessageDialog(null, "El diagnóstico no existe");
             }
             textDescripcion.setText("");
             textDescripcion.setLineWrap(true);
@@ -199,7 +202,7 @@ public class panelCita extends javax.swing.JPanel {
             textDescripcion.append(descripcion + "\n");
 
         } catch (Exception e) {
-            System.out.println("error en Bucar Paciente 2:" + e.getMessage());
+            Mensajes.error("No se pudo buscar el diagnóstico", e);
         }
 
     }
@@ -214,6 +217,9 @@ public class panelCita extends javax.swing.JPanel {
 
             listarDiagnosticos lista = new listarDiagnosticos();
             ArrayList<Diagnosticos> diag = lista.ObtenerDiagnostico(codigo);
+            if (diag == null) {
+                return false; // el error ya se mostro
+            }
             Iterator ite = diag.iterator();
 
             if (ite.hasNext()) {
@@ -225,7 +231,7 @@ public class panelCita extends javax.swing.JPanel {
 
             } else {
 
-                JOptionPane.showMessageDialog(null, "Diagnosticos no existe");
+                JOptionPane.showMessageDialog(null, "El diagnóstico no existe");
                 return false;
 
             }
@@ -235,7 +241,8 @@ public class panelCita extends javax.swing.JPanel {
             textDescripcion.append(descripcion + "\n");
 
         } catch (Exception e) {
-            System.out.println("error en Bucar Paciente 2:" + e.getMessage());
+            Mensajes.error("No se pudo buscar el diagnóstico", e);
+            return false;
         }
 
         return true;
@@ -268,7 +275,7 @@ public class panelCita extends javax.swing.JPanel {
             }
 
         } catch (Exception e) {
-            System.out.println("error al agregar historia 2:" + e.getMessage());
+            Mensajes.error("No se pudo guardar la consulta", e);
         }
 
     }

@@ -292,8 +292,6 @@ public class panelCitados extends javax.swing.JPanel {
         String mes = (cboM.getSelectedIndex() > 0) ? String.format("%02d", cboM.getSelectedIndex()) : null;
         String anio = (cboA.getSelectedIndex() > 0) ? (String) cboA.getSelectedItem() : null;
 
-        System.out.println("Día: " + dia + ", Mes: " + mes + ", Año: " + anio);
-        
         BuscarFecha(dia, mes, anio);
 
 

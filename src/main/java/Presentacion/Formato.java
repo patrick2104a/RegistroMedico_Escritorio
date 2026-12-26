@@ -5,6 +5,7 @@
 package Presentacion;
 
 import Metodos.ListarConsultas;
+import Metodos.Mensajes;
 import com.itextpdf.text.BaseColor;
 import com.itextpdf.text.Document;
 import com.itextpdf.text.FontFactory;
@@ -168,6 +169,9 @@ public class Formato extends javax.swing.JFrame {
 
         try {
 
+            // Se leen antes de crear el archivo: si la base falla, no queda un PDF a medias
+            List<String> imagenes = new ListarConsultas().cargarImagenesPdf(id);
+
             Document document = new Document();
             PdfWriter writer = PdfWriter.getInstance(document, new FileOutputStream(destinos));
             document.open();
@@ -216,11 +220,6 @@ public class Formato extends javax.swing.JFrame {
 
             document.add(new Paragraph("\n")); // Espaciado antes de imágenes
 
-            // 🔹 Obtener imágenes de la consulta
-            ListarConsultas con = new ListarConsultas();
-
-            List<String> imagenes = con.cargarImagenesPdf(id);
-
             // 📌 Agregar imágenes al PDF
             for (String ruta : imagenes) {
                 File file = new File(ruta);
@@ -235,11 +234,11 @@ public class Formato extends javax.swing.JFrame {
 
             document.close();
 
-            JOptionPane.showMessageDialog(null, "Se creo el pdf con exito");
+            JOptionPane.showMessageDialog(null, "Se creó el PDF en " + carpetaDestino);
 
         } catch (Exception e) {
 
-            System.out.println("error al generar pdf:" + e.getMessage());
+            Mensajes.error("No se pudo generar el PDF", e);
         }
 
     }

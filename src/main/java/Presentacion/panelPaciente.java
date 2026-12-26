@@ -6,6 +6,7 @@ package Presentacion;
 
 import Entidad.Paciente;
 import Metodos.ListarPacientes;
+import Metodos.Mensajes;
 import java.awt.BorderLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -106,7 +107,7 @@ public class panelPaciente extends javax.swing.JPanel {
         } else if (txtNombre.getText().equals("")) {
             return "Ingrese Nombre";
         } else if (txtPaterno.getText().equals("")) {
-            return "Ingrese Apellido Pateno";
+            return "Ingrese Apellido Paterno";
         } else if (txtMaterno.getText().equals("")) {
             return "Ingrese Apellido Materno";
         } else if (txtFechaNacimiento.getText().equals("")) {
@@ -145,7 +146,7 @@ public class panelPaciente extends javax.swing.JPanel {
 
     }
 
-    public void InsertarPaciente() {
+    public boolean InsertarPaciente() {
 
         try {
 
@@ -163,10 +164,11 @@ public class panelPaciente extends javax.swing.JPanel {
             paciente.setFcehaNacimiento(fecha);
             paciente.setTelefono(txtTelefono.getText());
 
-            lista.AgregarPaciente(paciente);
+            return lista.AgregarPaciente(paciente);
 
         } catch (Exception e) {
-            System.out.println("error al agregar 2:" + e.getMessage());
+            Mensajes.error("No se pudo guardar el paciente", e);
+            return false;
         }
 
     }
@@ -395,43 +397,30 @@ public class panelPaciente extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        // TODO add your handling code here:
-        
-        int opcion=JOptionPane.showConfirmDialog(null, "¿Quieres guardar al paciente?","Confirmacion",JOptionPane.YES_NO_OPTION);
-        
-        
-        if(opcion==JOptionPane.YES_OPTION){
-            
-            if (Validar().equals("")) {
 
-            InsertarPaciente();
+        int opcion = JOptionPane.showConfirmDialog(null, "¿Quieres guardar al paciente?", "Confirmación", JOptionPane.YES_NO_OPTION);
 
-        } else {
-
-            JOptionPane.showMessageDialog(null, "error en:" + Validar());
+        if (opcion != JOptionPane.YES_OPTION) {
+            JOptionPane.showMessageDialog(null, "Operación cancelada");
+            return;
         }
-            
+
+        String error = Validar();
+        if (!error.isEmpty()) {
+            JOptionPane.showMessageDialog(null, error);
+            return;
+        }
+
+        // Si no se guardo, se conserva lo escrito para poder corregirlo
+        if (InsertarPaciente()) {
             cboDocumento.setSelectedIndex(0);
-        txtIdentificacion.setText("");
-        txtNombre.setText("");
-        txtPaterno.setText("");
-        txtMaterno.setText("");
-        txtFechaNacimiento.setText("");
-        txtTelefono.setText("");
-            
-            
-        }else{
-            
-            JOptionPane.showMessageDialog(null, "Operacion Cancelada");
+            txtIdentificacion.setText("");
+            txtNombre.setText("");
+            txtPaterno.setText("");
+            txtMaterno.setText("");
+            txtFechaNacimiento.setText("");
+            txtTelefono.setText("");
         }
-        
-        
-        
-       
-        
-
-        
-
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed

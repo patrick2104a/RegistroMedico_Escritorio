@@ -8,9 +8,9 @@ import Entidad.Consulta;
 import Entidad.Datos;
 import Entidad.DiagnosticoConsulta;
 import Metodos.ListarConsultas;
+import Metodos.Mensajes;
 import java.awt.BorderLayout;
 import java.sql.Date;
-import java.sql.ResultSet;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -38,7 +38,6 @@ public class panelConsulta extends javax.swing.JPanel {
     public String iddiagnostico;
     public String descripcion, buscarfecha;
     public List<String> diagnosticos = new ArrayList<>();
-    protected ResultSet rs;
     Formato formato = new Formato();
     public String busqueda;
 
@@ -72,31 +71,12 @@ public class panelConsulta extends javax.swing.JPanel {
 
     ////////////////////////////////////////////////////////////////////////////
     public void BuscarFecha(int id, String dia, String mes, String anio) {
-        try {
-            // Limpiar la tabla antes de agregar nuevos resultados
-            model.setRowCount(0);
 
-            Object filas[] = new Object[3];
-            ListarConsultas lista = new ListarConsultas();
-            ArrayList<Consulta> consul = lista.BuscarConsultas(id, dia, mes, anio);
-
-            // Verificar si la lista está vacía
-            if (consul.isEmpty()) {
-                System.out.println("No se encontraron consultas para los filtros seleccionados.");
-            }
-
-            for (Consulta consulta : consul) {
-                filas[0] = consulta.getId();
-                filas[1] = consulta.getMotivo();
-                filas[2] = consulta.getFecha();
-                model.addRow(filas);
-            }
-
-            tbldatos.setModel(model);
-
-        } catch (Exception e) {
-            System.out.println("Error en listar consultas fromulario: " + e.getMessage());
+        model.setRowCount(0);
+        for (Consulta consulta : new ListarConsultas().BuscarConsultas(id, dia, mes, anio)) {
+            model.addRow(new Object[]{consulta.getId(), consulta.getMotivo(), consulta.getFecha()});
         }
+        tbldatos.setModel(model);
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -145,7 +125,7 @@ public class panelConsulta extends javax.swing.JPanel {
 
             tbldatos.setModel(model);
         } catch (Exception e) {
-            System.out.println("error en listar consultas 2:" + e.getMessage());
+            Mensajes.error("No se pudieron mostrar las consultas", e);
         }
     }
 
@@ -184,6 +164,7 @@ public class panelConsulta extends javax.swing.JPanel {
             }
 
         } catch (Exception e) {
+            Mensajes.error("No se pudo mostrar la consulta", e);
         }
 
         formato.MostrarDatos(idconsultas, documento, paciente, edad, fechaN, cardiaca, arterial, respiratoria, temperatura, motivo, anamnesis, fisico, auxiliar, Fecha, idconsultas);
@@ -205,7 +186,7 @@ public class panelConsulta extends javax.swing.JPanel {
             }
 
         } catch (Exception e) {
-            System.out.println("error al mostrar diagnostico:" + e.getMessage());
+            Mensajes.error("No se pudieron mostrar los diagnósticos", e);
         }
 
         formato.MostrarDiagnostico(diagnosticos);
@@ -445,14 +426,8 @@ public class panelConsulta extends javax.swing.JPanel {
         String mes = (cboMes.getSelectedIndex() > 0) ? String.format("%02d", cboMes.getSelectedIndex()) : null;
         String anio = (cboAnio.getSelectedIndex() > 0) ? (String) cboAnio.getSelectedItem() : null;
 
-        // Mostrar los valores en consola para depuración
-        System.out.println("Día: " + dia + ", Mes: " + mes + ", Año: " + anio);
-
         // Llamar al método BuscarFecha() con estos valores
-        Historias h = new Historias();
-
-        int id = h.idhistoria;
-        BuscarFecha(id, dia, mes, anio);
+        BuscarFecha(Historias.idhistoria, dia, mes, anio);
 
     }//GEN-LAST:event_jButton3ActionPerformed
 

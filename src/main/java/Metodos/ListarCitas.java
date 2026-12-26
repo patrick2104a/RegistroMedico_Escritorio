@@ -16,7 +16,7 @@ public class ListarCitas extends Conexion {
     public boolean Agregar(Cita cita) {
 
         try {
-            conectar();
+            this.abrirConexion();
             try (CallableStatement cst = con.prepareCall("{call sp_insertarCita(?,?,?,?,?)}")) {
                 cst.setString(1, cita.getDni());
                 cst.setString(2, cita.getNombre());
@@ -30,7 +30,7 @@ public class ListarCitas extends Conexion {
             if (e.getErrorCode() == HORARIO_OCUPADO) {
                 JOptionPane.showMessageDialog(null, "Ya hay una cita en esa fecha y hora, elija otro horario");
             } else {
-                mostrarError("No se pudo guardar la cita", e);
+                Mensajes.error("No se pudo guardar la cita", e);
             }
             return false;
         } finally {
@@ -41,12 +41,12 @@ public class ListarCitas extends Conexion {
     public ArrayList<Cita> listarCitas() {
 
         try {
-            conectar();
+            this.abrirConexion();
             try (CallableStatement cst = con.prepareCall("{call sp_listarCitas()}")) {
                 return leer(cst);
             }
         } catch (SQLException e) {
-            mostrarError("No se pudieron listar las citas", e);
+            Mensajes.error("No se pudieron listar las citas", e);
             return new ArrayList<>();
         } finally {
             this.cerrarConexion();
@@ -57,7 +57,7 @@ public class ListarCitas extends Conexion {
     public ArrayList<Cita> BuscarCitas(String dia, String mes, String anio) {
 
         try {
-            conectar();
+            this.abrirConexion();
             try (CallableStatement cst = con.prepareCall("{call sp_BuscarCitas(?,?,?)}")) {
                 cst.setString(1, dia);
                 cst.setString(2, mes);
@@ -65,7 +65,7 @@ public class ListarCitas extends Conexion {
                 return leer(cst);
             }
         } catch (SQLException e) {
-            mostrarError("No se pudieron buscar las citas", e);
+            Mensajes.error("No se pudieron buscar las citas", e);
             return new ArrayList<>();
         } finally {
             this.cerrarConexion();
@@ -75,7 +75,7 @@ public class ListarCitas extends Conexion {
     public boolean CambiarEstado(int id, String estado) {
 
         try {
-            conectar();
+            this.abrirConexion();
             try (CallableStatement cst = con.prepareCall("{call sp_cambiarEstadoCita(?,?)}")) {
                 cst.setInt(1, id);
                 cst.setString(2, estado);
@@ -83,7 +83,7 @@ public class ListarCitas extends Conexion {
             }
             return true;
         } catch (SQLException e) {
-            mostrarError("No se pudo cambiar el estado", e);
+            Mensajes.error("No se pudo cambiar el estado", e);
             return false;
         } finally {
             this.cerrarConexion();
@@ -107,16 +107,5 @@ public class ListarCitas extends Conexion {
             }
         }
         return lista;
-    }
-
-    private void conectar() throws SQLException {
-        this.abrirConexion();
-        if (con == null) {
-            throw new SQLException("no hay conexion con la base de datos");
-        }
-    }
-
-    private void mostrarError(String mensaje, SQLException e) {
-        JOptionPane.showMessageDialog(null, mensaje + ": " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
     }
 }

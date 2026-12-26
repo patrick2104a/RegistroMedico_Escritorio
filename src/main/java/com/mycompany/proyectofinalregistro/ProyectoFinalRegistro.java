@@ -14,8 +14,6 @@ import com.formdev.flatlaf.FlatLightLaf;
 public class ProyectoFinalRegistro {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
-        
         FlatLightLaf.setup();
           java.awt.EventQueue.invokeLater(()->{
             

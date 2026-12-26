@@ -4,14 +4,11 @@
  */
 package Presentacion;
 
-import Conexion.Conexion;
 
 import Entidad.Diagnosticos;
 import Metodos.listarDiagnosticos;
 import com.formdev.flatlaf.FlatLightLaf;
-import java.sql.ResultSet;
 import java.util.ArrayList;
-import java.util.Iterator;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -21,7 +18,6 @@ import javax.swing.table.DefaultTableModel;
  */
 public class Diagnostico1 extends javax.swing.JFrame {
     
-    Conexion conec=new Conexion();
     
     DefaultTableModel model = new DefaultTableModel() {
         @Override
@@ -35,7 +31,6 @@ public class Diagnostico1 extends javax.swing.JFrame {
     
      String criterio, busqueda, Codigo;
     String opcion = "";
-    protected ResultSet rs;
     private  Principal principal;
     private panelCita cita;
     
@@ -47,7 +42,6 @@ public class Diagnostico1 extends javax.swing.JFrame {
      */
     public Diagnostico1() {
         initComponents();
-        conec.abrirConexion();
         Columnas();
         listar();
         setLocationRelativeTo(null);
@@ -78,89 +72,42 @@ public class Diagnostico1 extends javax.swing.JFrame {
 
     
     
-     public void listar() {
-         txtBusqueda.setEnabled(false);
+    public void listar() {
 
-        try {
+        txtBusqueda.setEnabled(false);
 
-            Object[] filas = new Object[2];
-            listarDiagnosticos diagnostico = new listarDiagnosticos();
-            ArrayList<Diagnosticos> dia = diagnostico.listaDiagnostico();
-            Iterator ite = dia.iterator();
-
-            while (ite.hasNext()) {
-                Diagnosticos d = (Diagnosticos) ite.next();
-                filas[0] = d.getId();
-                filas[1] = d.getDescripcion();
-                model.addRow(filas);
-
-            }
-            tblDatos.setModel(model);
-
-        } catch (Exception e) {
-            System.out.println("error en listar diagnosticos 2:" + e.getMessage());
+        for (Diagnosticos dato : new listarDiagnosticos().listaDiagnostico()) {
+            model.addRow(new Object[]{dato.getId(), dato.getDescripcion()});
         }
+        tblDatos.setModel(model);
     }
     
-     public void buscarParametros() {
+    public void buscarParametros() {
 
         busqueda = txtBusqueda.getText();
         if (rbtCodigo.isSelected()) {
-
             criterio = "id";
-
         } else if (rbtDescripcion.isSelected()) {
-
             criterio = "descripcion";
         } else {
-            JOptionPane.showMessageDialog(null, "no selecionaste nada");
+            JOptionPane.showMessageDialog(null, "Seleccione un criterio de búsqueda");
+            return;
         }
 
-        listarDiagnosticos paciente = new listarDiagnosticos();
+        ArrayList<Diagnosticos> encontrados = new listarDiagnosticos().buscarDiagnosticos(criterio, busqueda);
+        if (encontrados == null) {
+            return; // el error ya se mostro
+        }
 
-        try {
-
-            rs = paciente.mostrarCategoriasPorParametro(criterio, busqueda);
-            boolean encuentra = false;
-            String fila[] = new String[2];
-            int f;
-            f = model.getRowCount();
-
-            if (f > 0) {
-                for (int i = 0; i < f; i++) {
-                    model.removeRow(0);
-                }
-            }
-
-            while (rs.next()) {
-                fila[0] = rs.getString("CIE10");
-                fila[1] = rs.getString("DESCRIPCION_CIE");
-                model.addRow(fila);
-                encuentra = true;
-
-            }
-
-            if (encuentra == false) {
-                JOptionPane.showMessageDialog(null, "no se encuentra");
-            }
-
-        } catch (Exception e) {
-
-            System.out.println("error al bucar 2:" + e.getMessage());
+        model.setRowCount(0);
+        for (Diagnosticos dato : encontrados) {
+            model.addRow(new Object[]{dato.getId(), dato.getDescripcion()});
         }
         tblDatos.setModel(model);
-        System.out.println("criterio:" + criterio);
 
-        try {
-
-            while (rs.next()) {
-                System.out.println("" + rs.getString("CIE10"));
-
-            }
-
-        } catch (Exception e) {
+        if (encontrados.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "No se encontraron resultados");
         }
-
     }
     
     

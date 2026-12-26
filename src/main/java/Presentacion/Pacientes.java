@@ -10,10 +10,8 @@ import Metodos.ListarHistoria;
 import Metodos.ListarPacientes;
 import java.awt.BorderLayout;
 import java.sql.Date;
-import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Iterator;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -38,7 +36,6 @@ public class Pacientes extends javax.swing.JPanel {
     public String documento;
     public String nombre;
     String apellido;
-    protected ResultSet rs;
     public String criterio, descripcion, busqueda;
 
     public Pacientes() {
@@ -62,119 +59,49 @@ public class Pacientes extends javax.swing.JPanel {
 
     public void Listar() {
 
-        try {
-
-            Object filas[] = new Object[7];
-            ListarPacientes lista = new ListarPacientes();
-            ArrayList<Paciente> pac = lista.listaPacientes();
-            Iterator ite = pac.iterator();
-
-            while (ite.hasNext()) {
-
-                Paciente paciente = new Paciente();
-                paciente = (Paciente) ite.next();
-
-                filas[0] = paciente.getId();
-                filas[1] = paciente.getIdentificacion();
-                filas[2] = paciente.getNombre();
-                filas[3] = paciente.getApPaterno();
-                filas[4] = paciente.getApMaterno();
-                filas[5] = paciente.getFcehaNacimiento();
-                filas[6] = paciente.getTelefono();
-
-                model.addRow(filas);
-
-            }
-            tblPacientes.setModel(model);
-            txtBusquedaPaciente.setEnabled(false);
-
-        } catch (Exception e) {
-            System.out.println("error en listar 2:" + e.getMessage());
+        for (Paciente dato : new ListarPacientes().listaPacientes()) {
+            model.addRow(new Object[]{dato.getId(), dato.getIdentificacion(), dato.getNombre(),
+                dato.getApPaterno(), dato.getApMaterno(), dato.getFcehaNacimiento(), dato.getTelefono()});
         }
-
+        tblPacientes.setModel(model);
+        txtBusquedaPaciente.setEnabled(false);
     }
 
     public void CrearHistoria() {
 
-        try {
-
-            LocalDate fechaActual = LocalDate.now();
-            ListarHistoria lista = new ListarHistoria();
-            Historia historia = new Historia();
-            historia.setIdpaciente(Integer.parseInt(id));
-            historia.setFecha(Date.valueOf(fechaActual));
-            lista.Agregar(historia);
-
-        } catch (Exception e) {
-            System.out.println("error al crear Historia 2:" + e.getMessage());
-        }
-
+        Historia historia = new Historia();
+        historia.setIdpaciente(Integer.parseInt(id));
+        historia.setFecha(Date.valueOf(LocalDate.now()));
+        new ListarHistoria().Agregar(historia);
     }
 
     public void buscarParametros() {
 
         busqueda = txtBusquedaPaciente.getText();
         if (rbtDni.isSelected()) {
-
             criterio = "id";
-
         } else if (rbtNombre.isSelected()) {
-
             criterio = "descripcion";
         } else {
-            JOptionPane.showMessageDialog(null, "no selecionaste nada");
+            JOptionPane.showMessageDialog(null, "Seleccione un criterio de búsqueda");
+            return;
         }
 
-        ListarPacientes paciente = new ListarPacientes();
+        ArrayList<Paciente> encontrados = new ListarPacientes().buscarPacientes(criterio, busqueda);
+        if (encontrados == null) {
+            return; // el error ya se mostro
+        }
 
-        try {
-
-            rs = paciente.MostrarPacientesPorParametros(criterio, busqueda);
-            boolean encuentra = false;
-            Object fila[] = new Object[7];
-            int f;
-            f = model.getRowCount();
-
-            if (f > 0) {
-                for (int i = 0; i < f; i++) {
-                    model.removeRow(0);
-                }
-            }
-
-            while (rs.next()) {
-                fila[0] = rs.getInt("id_Paciente");
-                fila[1] = rs.getString("Documento");
-                fila[2] = rs.getString("nombre");
-                fila[3] = rs.getString("apellido_paterno");
-                fila[4] = rs.getString("apellido_materno");
-                fila[5] = rs.getDate("fechaNacimiento");
-                fila[6] = rs.getString("telefono");
-                model.addRow(fila);
-                encuentra = true;
-
-            }
-
-            if (encuentra == false) {
-                JOptionPane.showMessageDialog(null, "no se encuentra");
-            }
-
-        } catch (Exception e) {
-
-            System.out.println("error al bucar 2:" + e.getMessage());
+        model.setRowCount(0);
+        for (Paciente dato : encontrados) {
+            model.addRow(new Object[]{dato.getId(), dato.getIdentificacion(), dato.getNombre(),
+                dato.getApPaterno(), dato.getApMaterno(), dato.getFcehaNacimiento(), dato.getTelefono()});
         }
         tblPacientes.setModel(model);
-        System.out.println("criterio:" + criterio);
 
-        try {
-
-            while (rs.next()) {
-                System.out.println("" + rs.getString("CIE10"));
-
-            }
-
-        } catch (Exception e) {
+        if (encontrados.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "No se encontraron resultados");
         }
-
     }
 
     /**

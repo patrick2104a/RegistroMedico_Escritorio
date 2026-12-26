@@ -50,7 +50,7 @@ public class Login extends javax.swing.JFrame {
 
         } else {
 
-            JOptionPane.showMessageDialog(null, "Erro en valida datos");
+            JOptionPane.showMessageDialog(null, "Usuario o contraseña incorrectos");
         }
 
     }
