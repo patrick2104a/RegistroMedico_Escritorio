@@ -51,7 +51,7 @@ Requisitos: JDK 21, Maven y MariaDB o MySQL (por ejemplo, el de XAMPP). Probado 
    java -jar target/ProyectoFinalRegistro-jar-with-dependencies.jar
    ```
 
-4. Ingresa con el usuario de demostración: `Jair1156` / `123456`.
+4. Ingresa con el usuario de demostración: `user` / `123456`.
 
 Las imágenes se guardan en `C:\imagenes` y los reportes en `C:\Reportes_PDF`.
 
